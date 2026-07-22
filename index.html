@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인형뽑기 직원호출</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#1B1030;
+    --surface:#2A1B4A;
+    --surface-2:#361f5c;
+    --pink:#FF4FA3;
+    --yellow:#FFC93C;
+    --mint:#4ADE9C;
+    --red:#FF5C5C;
+    --text:#F5F0FF;
+    --muted:#B9A9DE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, #3a2266 0%, transparent 45%),
+      radial-gradient(circle at 100% 100%, #401c4d 0%, transparent 50%),
+      var(--bg-void);
+    color:var(--text);
+    font-family:'Noto Sans KR', sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,.display{font-family:'Jua','Noto Sans KR',sans-serif;}
+  #app{max-width:480px;margin:0 auto;min-height:100vh;padding:24px 18px 40px;display:flex;flex-direction:column;}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .brand .claw{font-size:30px;filter:drop-shadow(0 0 10px rgba(255,79,163,.6));}
+  .brand h1{font-size:22px;margin:0;letter-spacing:.5px;}
+  .brand .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .card{
+    background:linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px;
+    padding:22px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);
+  }
+
+  .closed-card{text-align:center;padding:36px 22px;}
+  .closed-card .icon{font-size:44px;margin-bottom:14px;display:block;}
+  .closed-card h2{font-size:19px;margin:0 0 10px;color:var(--yellow);}
+  .closed-card p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px;}
+  .btn-link{
+    display:inline-block;background:var(--pink);color:#fff;text-decoration:none;
+    padding:13px 22px;border-radius:999px;font-weight:700;font-size:14px;
+    box-shadow:0 6px 18px rgba(255,79,163,.4);
+  }
+
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+  .cat-btn{
+    background:var(--surface-2);
+    border:2px solid transparent;
+    border-radius:16px;
+    padding:18px 10px;
+    color:var(--text);
+    font-family:'Noto Sans KR';
+    font-size:13.5px;
+    font-weight:700;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .12s, border-color .12s, box-shadow .12s;
+    line-height:1.4;
+  }
+  .cat-btn .emoji{display:block;font-size:26px;margin-bottom:8px;}
+  .cat-btn:active{transform:scale(.96);}
+  .cat-btn.selected{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,79,163,.18);background:#3d2264;}
+
+  label.field-label{display:block;font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:500;}
+  textarea, input[type=text], input[type=time]{
+    width:100%;background:#180d2e;border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;padding:13px 14px;color:var(--text);font-size:14.5px;
+    font-family:'Noto Sans KR';outline:none;
+  }
+  textarea{min-height:90px;resize:vertical;}
+  textarea:focus, input:focus{border-color:var(--pink);}
+
+  .submit-btn{
+    width:100%;margin-top:20px;padding:15px;border:none;border-radius:14px;
+    background:linear-gradient(135deg, var(--pink), #c93b8c);
+    color:#fff;font-weight:900;font-size:16px;font-family:'Jua';
+    letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 22px rgba(255,79,163,.35);
+  }
+  .submit-btn:disabled{opacity:.35;box-shadow:none;}
+  .back-link{background:none;border:none;color:var(--muted);font-size:13px;margin-top:16px;cursor:pointer;text-decoration:underline;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:var(--mint);color:#0d2b1e;padding:13px 20px;border-radius:999px;
+    font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+    animation:pop .25s ease-out;z-index:50;
+  }
+  @keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(10px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+  .footer-nav{text-align:center;margin-top:26px;}
+  .footer-nav a{color:var(--muted);font-size:11.5px;text-decoration:none;opacity:.55;}
+
+  /* staff & admin */
+  .section-title{font-size:15px;color:var(--yellow);font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:6px;}
+  .staff-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--surface-2);border-radius:14px;padding:14px 16px;margin-bottom:10px;
+  }
+  .staff-name{font-weight:700;font-size:14.5px;}
+  .staff-status{font-size:11.5px;margin-top:3px;}
+  .status-on{color:var(--mint);}
+  .status-off{color:var(--muted);}
+  .status-break{color:var(--yellow);}
+  .toggle-group{display:flex;gap:6px;}
+  .pill-btn{
+    border:1px solid rgba(255,255,255,.15);background:#180d2e;color:var(--text);
+    font-size:11.5px;padding:8px 10px;border-radius:999px;cursor:pointer;font-weight:600;
+  }
+  .pill-btn.active{background:var(--mint);color:#0d2b1e;border-color:var(--mint);}
+  .pill-btn.active.break{background:var(--yellow);border-color:var(--yellow);}
+  .pill-btn.active.off{background:#493363;color:var(--muted);border-color:transparent;}
+
+  .req-card{
+    background:var(--surface-2);border-left:4px solid var(--pink);border-radius:12px;
+    padding:14px 16px;margin-bottom:10px;
+  }
+  .req-cat{font-weight:700;font-size:14px;color:var(--yellow);}
+  .req-detail{font-size:13.5px;margin-top:4px;color:var(--text);}
+  .req-time{font-size:11px;color:var(--muted);margin-top:6px;}
+  .resolve-btn{margin-top:10px;background:var(--mint);border:none;color:#0d2b1e;font-weight:700;font-size:12px;padding:8px 14px;border-radius:999px;cursor:pointer;}
+  .empty-note{color:var(--muted);font-size:13px;text-align:center;padding:18px 0;}
+
+  .pw-box{text-align:center;padding:40px 10px;}
+  .pw-box input{text-align:center;letter-spacing:6px;font-size:20px;max-width:180px;margin:0 auto;}
+  .err{color:var(--red);font-size:12.5px;margin-top:10px;}
+
+  .admin-staff{background:var(--surface-2);border-radius:14px;padding:14px 16px;margin-bottom:12px;}
+  .time-row{display:flex;gap:10px;margin-top:10px;}
+  .time-row > div{flex:1;}
+  .time-row label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:5px;}
+  .save-btn{width:100%;margin-top:8px;padding:14px;border:none;border-radius:14px;background:var(--yellow);color:#3a2200;font-weight:900;font-size:15px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const NAVER_FORM = "https://form.naver.com/response/1ncMCxx0QtDxYdQHVHb1Gw";
+const ADMIN_PW = "6295";
+const STAFF_KEY = "staff-config-v1";
+const REQ_KEY = "requests-v1";
+
+const CATEGORIES = [
+  {id:"refill", label:"인형 더 채워주세요", emoji:"🧸", needsMachine:true},
+  {id:"money",  label:"기계가 돈을 먹었어요", emoji:"💰", needsMachine:true},
+  {id:"error",  label:"기계 오류가 났어요", emoji:"⚠️", needsMachine:true},
+  {id:"other",  label:"그 밖의 직원 호출", emoji:"🙋", needsMachine:false}
+];
+
+const DEFAULT_STAFF = [1,2,3,4].map(n => ({
+  id: "s"+n, name: "직원 "+n, start: "09:00", end: "18:00",
+  manual: n===1 ? "on" : null, onBreak: false
+}));
+
+let state = {
+  route: location.hash.replace("#","") || "customer",
+  staff: null,
+  requests: null,
+  selectedCat: null,
+  detailText: "",
+  adminUnlocked: false,
+  pwInput: "",
+  pwError: false,
+  toast: null,
+  seenReqCount: null,
+  audioUnlocked: false
+};
+
+function el(html){ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; }
+
+function toMin(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
+function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function inRange(now,start,end){ return start<=end ? (now>=start && now<end) : (now>=start || now<end); }
+
+function isWorking(s){
+  if(s.manual === "on") return true;
+  if(s.manual === "off") return false;
+  return inRange(nowMin(), toMin(s.start), toMin(s.end));
+}
+
+function shopStatus(staffList){
+  const working = staffList.filter(isWorking);
+  if(working.length === 0) return "absent";
+  if(working.every(s => s.onBreak)) return "break";
+  return "open";
+}
+
+async function loadStaff(){
+  try{
+    const r = await window.storage.get(STAFF_KEY, true);
+    state.staff = r ? JSON.parse(r.value) : DEFAULT_STAFF;
+  }catch(e){ state.staff = DEFAULT_STAFF; }
+}
+async function saveStaff(){
+  await window.storage.set(STAFF_KEY, JSON.stringify(state.staff), true);
+}
+async function loadRequests(){
+  try{
+    const r = await window.storage.get(REQ_KEY, true);
+    state.requests = r ? JSON.parse(r.value) : [];
+  }catch(e){ state.requests = []; }
+}
+async function saveRequests(){
+  await window.storage.set(REQ_KEY, JSON.stringify(state.requests), true);
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,220].forEach(delay=>{
+      setTimeout(()=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="square"; o.frequency.value=880;
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        o.start(); o.stop(ctx.currentTime+0.18);
+      }, delay);
+    });
+  }catch(e){}
+}
+
+function showToast(msg){
+  state.toast = msg;
+  render();
+  setTimeout(()=>{ state.toast=null; render(); }, 2200);
+}
+
+function go(route){ location.hash = route; state.route = route; state.adminUnlocked=false; state.pwInput=""; state.pwError=false; render(); }
+window.addEventListener('hashchange', ()=>{ state.route = location.hash.replace("#","") || "customer"; render(); });
+
+// ---------- render pieces ----------
+
+function renderCustomer(){
+  const status = shopStatus(state.staff);
+  if(status !== "open"){
+    const msg = status === "break"
+      ? "지금은 관리자의 휴식시간입니다."
+      : "지금은 관리자가 상주하지 않는 시간입니다.";
+    return el(`
+      <div class="card closed-card">
+        <span class="icon">🛑</span>
+        <h2>${msg}</h2>
+        <p>문제사항은 아래 접수 사이트로 남겨주시면<br>확인 후 조치해 드릴게요.</p>
+        <a class="btn-link" href="${NAVER_FORM}" target="_blank" rel="noopener">문제사항 접수하러 가기</a>
+      </div>
+    `);
+  }
+
+  const cat = CATEGORIES.find(c=>c.id===state.selectedCat);
+  const grid = CATEGORIES.map(c => `
+    <div class="cat-btn ${state.selectedCat===c.id?'selected':''}" data-cat="${c.id}">
+      <span class="emoji">${c.emoji}</span>${c.label}
+    </div>`).join("");
+
+  let fieldHtml = "";
+  if(cat){
+    if(cat.needsMachine){
+      fieldHtml = `<label class="field-label">어떤 기계인가요?</label>
+        <input type="text" id="detailInput" placeholder="예: 3번 기계 / 왼쪽에서 두번째" value="${state.detailText.replace(/"/g,'&quot;')}">`;
+    }else{
+      fieldHtml = `<label class="field-label">어떤 문제가 있으신가요?</label>
+        <textarea id="detailInput" placeholder="문제 상황을 편하게 적어주세요">${state.detailText}</textarea>`;
+    }
+  }
+
+  const canSubmit = cat && state.detailText.trim().length>0;
+
+  const card = el(`
+    <div class="card">
+      <div class="cat-grid">${grid}</div>
+      ${fieldHtml}
+      <button class="submit-btn" ${canSubmit?"":"disabled"} id="submitBtn">호출하기</button>
+    </div>
+  `);
+
+  card.querySelectorAll(".cat-btn").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.selectedCat = b.dataset.cat;
+      state.detailText = "";
+      render();
+    });
+  });
+  const input = card.querySelector("#detailInput");
+  if(input){
+    input.addEventListener("input", e=>{ state.detailText = e.target.value; });
+    setTimeout(()=>input.focus(), 0);
+  }
+  const submitBtn = card.querySelector("#submitBtn");
+  if(submitBtn){
+    submitBtn.addEventListener("click", async ()=>{
+      if(!state.detailText.trim()) return;
+      const req = {
+        id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+        category: cat.label,
+        detail: state.detailText.trim(),
+        time: new Date().toISOString(),
+        resolved: false
+      };
+      state.requests.push(req);
+      await saveRequests();
+      state.selectedCat = null;
+      state.detailText = "";
+      showToast("직원에게 호출을 보냈어요 🔔");
+    });
+  }
+  return card;
+}
+
+function renderStaff(){
+  const wrap = document.createElement('div');
+
+  const secTitle = el(`<div class="section-title">👷 직원 근무 상태</div>`);
+  wrap.appendChild(secTitle);
+
+  state.staff.forEach(s=>{
+    const working = isWorking(s);
+    const statusText = working ? (s.onBreak ? "휴식 중" : "근무 중") : "퇴근";
+    const statusClass = working ? (s.onBreak ? "status-break" : "status-on") : "status-off";
+    const row = el(`
+      <div class="staff-row">
+        <div>
+          <div class="staff-name">${s.name}</div>
+          <div class="staff-status ${statusClass}">${statusText} · ${s.manual? "수동" : "자동("+s.start+"~"+s.end+")"}</div>
+        </div>
+        <div class="toggle-group">
+          <button class="pill-btn ${working?'active':''}" data-action="work" data-id="${s.id}">출근</button>
+          <button class="pill-btn ${!working?'active off':''}" data-action="off" data-id="${s.id}">퇴근</button>
+          <button class="pill-btn ${s.onBreak?'active break':''}" data-action="break" data-id="${s.id}">휴식</button>
+        </div>
+      </div>
+    `);
+    wrap.appendChild(row);
+  });
+
+  const autoNote = el(`<div class="empty-note" style="text-align:left;padding:4px 4px 0;">'출근/퇴근'을 누르면 수동 설정으로 바뀌어요. 다시 스케줄을 따르게 하려면 관리자 화면에서 초기화할 수 있어요.</div>`);
+  wrap.appendChild(autoNote);
+
+  const reqTitle = el(`<div class="section-title">🔔 접수된 호출</div>`);
+  wrap.appendChild(reqTitle);
+
+  const unresolved = state.requests.filter(r=>!r.resolved).sort((a,b)=> new Date(b.time)-new Date(a.time));
+  if(unresolved.length===0){
+    wrap.appendChild(el(`<div class="empty-note">아직 들어온 호출이 없어요.</div>`));
+  }else{
+    unresolved.forEach(r=>{
+      const t = new Date(r.time);
+      const timeStr = t.getHours().toString().padStart(2,'0')+":"+t.getMinutes().toString().padStart(2,'0');
+      const card = el(`
+        <div class="req-card">
+          <div class="req-cat">${r.category}</div>
+          <div class="req-detail">${escapeHtml(r.detail)}</div>
+          <div class="req-time">${timeStr} 접수</div>
+          <button class="resolve-btn" data-id="${r.id}">해결 완료</button>
+        </div>
+      `);
+      wrap.appendChild(card);
+    });
+  }
+
+  wrap.querySelectorAll("[data-action]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const s = state.staff.find(x=>x.id===btn.dataset.id);
+      if(btn.dataset.action==="work") s.manual = "on";
+      if(btn.dataset.action==="off") s.manual = "off";
+      if(btn.dataset.action==="break") s.onBreak = !s.onBreak;
+      await saveStaff();
+      render();
+    });
+  });
+  wrap.querySelectorAll(".resolve-btn").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const r = state.requests.find(x=>x.id===btn.dataset.id);
+      if(r) r.resolved = true;
+      await saveRequests();
+      render();
+    });
+  });
+
+  const back = el(`<div class="footer-nav"><a href="#customer">← 손님 화면으로</a> &nbsp;·&nbsp; <a href="#admin">관리자</a></div>`);
+  wrap.appendChild(back);
+
+  const card = document.createElement('div');
+  card.className = "card";
+  card.appendChild(wrap);
+  return card;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function renderAdmin(){
+  if(!state.adminUnlocked){
+    const box = el(`
+      <div class="card pw-box">
+        <div style="font-size:34px;margin-bottom:10px;">🔒</div>
+        <h2 style="margin:0 0 14px;font-size:17px;">관리자 비밀번호</h2>
+        <input type="text" inputmode="numeric" maxlength="4" id="pwField" placeholder="••••">
+        <div>
+          <button class="submit-btn" style="margin-top:16px;" id="pwSubmit">확인</button>
+        </div>
+        ${state.pwError ? `<div class="err">비밀번호가 올바르지 않아요.</div>` : ""}
+        <div class="footer-nav"><a href="#customer">← 손님 화면으로</a></div>
+      </div>
+    `);
+    const field = box.querySelector("#pwField");
+    field.addEventListener("input", e=>{ state.pwInput = e.target.value; });
+    field.addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock(); });
+    box.querySelector("#pwSubmit").addEventListener("click", tryUnlock);
+    setTimeout(()=>field.focus(),0);
+    return box;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.appendChild(el(`<div class="section-title">⚙️ 직원별 이름 &amp; 근무 시간</div>`));
+
+  state.staff.forEach((s,idx)=>{
+    const block = el(`
+      <div class="admin-staff">
+        <label class="field-label" style="margin-top:0;">직원 이름</label>
+        <input type="text" data-field="name" data-idx="${idx}" value="${s.name.replace(/"/g,'&quot;')}">
+        <div class="time-row">
+          <div><label>출근</label><input type="time" data-field="start" data-idx="${idx}" value="${s.start}"></div>
+          <div><label>퇴근</label><input type="time" data-field="end" data-idx="${idx}" value="${s.end}"></div>
+        </div>
+        <button class="pill-btn" style="margin-top:10px;" data-reset="${idx}">수동 설정 초기화 (자동 스케줄로)</button>
+      </div>
+    `);
+    wrap.appendChild(block);
+  });
+
+  const saveBtn = el(`<button class="save-btn">저장하기</button>`);
+  wrap.appendChild(saveBtn);
+  wrap.appendChild(el(`<div class="footer-nav"><a href="#staff">직원 화면</a> &nbsp;·&nbsp; <a href="#customer">손님 화면</a></div>`));
+
+  wrap.querySelectorAll("[data-field]").forEach(inp=>{
+    inp.addEventListener("input", e=>{
+      const idx = +e.target.dataset.idx, field = e.target.dataset.field;
+      state.staff[idx][field] = e.target.value;
+    });
+  });
+  wrap.querySelectorAll("[data-reset]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      state.staff[+btn.dataset.reset].manual = null;
+      await saveStaff();
+      showToast("자동 스케줄로 되돌렸어요");
+    });
+  });
+  saveBtn.addEventListener("click", async ()=>{
+    await saveStaff();
+    showToast("저장했어요 ✅");
+  });
+
+  const card = document.createElement('div');
+  card.className = "card";
+  card.appendChild(wrap);
+  return card;
+}
+
+function tryUnlock(){
+  if(state.pwInput === ADMIN_PW){
+    state.adminUnlocked = true;
+    state.pwError = false;
+  }else{
+    state.pwError = true;
+  }
+  render();
+}
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = "";
+
+  const brand = el(`
+    <div class="brand">
+      <div class="claw">🕹️</div>
+      <div>
+        <h1>인형뽑기 직원호출</h1>
+        <div class="sub">${routeLabel()}</div>
+      </div>
+    </div>
+  `);
+  app.appendChild(brand);
+
+  let content;
+  if(state.route === "staff") content = renderStaff();
+  else if(state.route === "admin") content = renderAdmin();
+  else content = renderCustomer();
+  app.appendChild(content);
+
+  if(state.route === "customer"){
+    app.appendChild(el(`<div class="footer-nav"><a href="#staff">직원용</a></div>`));
+  }
+
+  if(state.toast){
+    document.body.appendChild(el(`<div class="toast">${state.toast}</div>`));
+  }
+}
+
+function routeLabel(){
+  if(state.route==="staff") return "직원 화면";
+  if(state.route==="admin") return "관리자 화면";
+  return "문제가 생겼다면 눌러서 알려주세요";
+}
+
+// unlock audio on first tap anywhere (needed for beep permissions)
+document.addEventListener('click', function unlock(){
+  state.audioUnlocked = true;
+  document.removeEventListener('click', unlock);
+}, {once:true});
+
+if("Notification" in window && state.route==="staff"){
+  try{ Notification.requestPermission(); }catch(e){}
+}
+
+async function init(){
+  await loadStaff();
+  await loadRequests();
+  state.seenReqCount = state.requests.filter(r=>!r.resolved).length;
+  render();
+
+  setInterval(async ()=>{
+    await loadStaff();
+    await loadRequests();
+    const unresolvedCount = state.requests.filter(r=>!r.resolved).length;
+    if(state.route === "staff" && unresolvedCount > state.seenReqCount){
+      beep();
+      if(navigator.vibrate) navigator.vibrate([250,100,250]);
+      if("Notification" in window && Notification.permission==="granted"){
+        try{ new Notification("새 호출이 들어왔어요", {body:"직원 화면에서 확인해주세요."}); }catch(e){}
+      }
+    }
+    state.seenReqCount = unresolvedCount;
+    render();
+  }, 4000);
+}
+init();
+</script>
+</body>
+</html>
